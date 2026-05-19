@@ -1,0 +1,15 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+*.db
+data/raw/
+data/processed/
+.DS_Store
+*.ipynb_checkpoints/
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+.chroma_store/
+*.tfstate
+.aws-credentials

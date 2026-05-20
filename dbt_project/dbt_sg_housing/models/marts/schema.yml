@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Date dimension — one row per distinct transaction month in the dataset.
+    columns:
+      - name: date_sk
+        description: Surrogate key derived from full_date.
+        data_tests:
+          - not_null
+          - unique
+      - name: full_date
+        description: First day of the transaction month (DATE).
+      - name: year
+        description: Calendar year (e.g. 2024).
+      - name: quarter
+        description: Calendar quarter number 1–4.
+      - name: month
+        description: Calendar month number 1–12.
+      - name: month_name
+        description: Full month name (e.g. "January").
+      - name: year_quarter
+        description: Year-quarter label (e.g. "2024-Q3").
+
+  - name: dim_location
+    description: >
+      Location dimension — one row per distinct HDB town.
+      Region follows Singapore's URA 5-region planning framework
+      (Central, East, North, North-East, West).
+    columns:
+      - name: location_sk
+        description: Surrogate key derived from town.
+        data_tests:
+          - not_null
+          - unique
+      - name: town
+        description: HDB town name.
+      - name: region
+        description: Singapore planning region (Central / East / North / North-East / West).
+
+  - name: dim_flat
+    description: >
+      Flat dimension — one row per distinct (flat_type, flat_model, storey_range) combination.
+    columns:
+      - name: flat_sk
+        description: Surrogate key derived from flat_type + flat_model + storey_range.
+        data_tests:
+          - not_null
+          - unique
+      - name: flat_type
+        description: Flat type category (e.g. "4 ROOM").
+      - name: flat_model
+        description: Flat model name (e.g. "Improved", "Model A").
+      - name: storey_range
+        description: Source storey range string (e.g. "10 TO 12").
+      - name: storey_band
+        description: >
+          Grouped storey tier derived from the lower bound of storey_range:
+          Low (01-09), Mid (10-20), High (21+).
+
+  - name: fact_resale_transaction
+    description: >
+      Fact table at resale transaction grain. One row per HDB resale transaction.
+      Surrogate keys reference dim_date, dim_location, and dim_flat.
+      block and street_name are kept as degenerate dimensions for future property-level joins.
+    columns:
+      - name: date_sk
+        description: FK → dim_date.date_sk.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_sk
+      - name: location_sk
+        description: FK → dim_location.location_sk.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_sk
+      - name: flat_sk
+        description: FK → dim_flat.flat_sk.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_flat')
+                field: flat_sk
+      - name: block
+        description: Block number string (degenerate dimension).
+      - name: street_name
+        description: Street name (degenerate dimension, kept for future property-level joins).
+      - name: resale_price
+        description: Resale transaction price in SGD.
+        data_tests:
+          - not_null
+      - name: floor_area_sqm
+        description: Floor area in square metres.
+        data_tests:
+          - not_null
+      - name: price_per_sqm
+        description: Derived — resale_price / floor_area_sqm (SGD per sqm).
+      - name: remaining_lease_years
+        description: Remaining lease at transaction time, in whole years.

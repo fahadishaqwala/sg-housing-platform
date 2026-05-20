@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: stg_hdb_resale
+    description: >
+      Lightly cleaned HDB resale flat transactions. One row per transaction.
+      Source: sg_housing.hdb.hdb_resale_raw (ingested from data.gov.sg).
+      No joins, aggregations, or business logic — cleaning only.
+    columns:
+      - name: month
+        description: Transaction month, cast to DATE (first day of month).
+        data_tests:
+          - not_null
+
+      - name: town
+        description: HDB town where the flat is located (whitespace trimmed).
+        data_tests:
+          - not_null
+
+      - name: flat_type
+        description: Flat type category (whitespace trimmed).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '1 ROOM'
+                  - '2 ROOM'
+                  - '3 ROOM'
+                  - '4 ROOM'
+                  - '5 ROOM'
+                  - 'EXECUTIVE'
+                  - 'MULTI-GENERATION'
+
+      - name: block
+        description: Block number string.
+
+      - name: street_name
+        description: Street name (whitespace trimmed).
+
+      - name: storey_range
+        description: Storey range band of the flat (e.g. "10 TO 12").
+
+      - name: flat_model
+        description: Flat model name (whitespace trimmed).
+
+      - name: floor_area_sqm
+        description: Floor area in square metres.
+        data_tests:
+          - not_null
+
+      - name: lease_commence_date
+        description: Year the 99-year lease commenced.
+
+      - name: resale_price
+        description: Resale transaction price in SGD.
+        data_tests:
+          - not_null
+
+      - name: price_per_sqm
+        description: Derived — resale_price divided by floor_area_sqm (SGD per sqm).
+
+      - name: remaining_lease_years
+        description: >
+          Remaining lease duration in whole years, parsed from the source string
+          (e.g. "61 years 04 months" → 61). Fractional months are dropped.
+
+      - name: remaining_lease_raw
+        description: Original remaining_lease string from source, preserved for traceability.

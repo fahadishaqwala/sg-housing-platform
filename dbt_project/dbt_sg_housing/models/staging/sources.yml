@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: hdb
+    database: sg_housing
+    schema: hdb
+    tables:
+      - name: hdb_resale_raw
+        description: Raw HDB resale flat transaction data ingested from data.gov.sg

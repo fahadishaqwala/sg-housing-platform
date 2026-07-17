@@ -8,8 +8,11 @@ class Settings(BaseSettings):
     aws_secret_access_key: str
     
     # Bedrock
-    bedrock_model_id: str
+    bedrock_model_id: str = Field(default="")
     bedrock_max_tokens: int = Field(default=2048)
+    
+    # Anthropic
+    anthropic_api_key: str = Field(default="")
     
     # Databricks
     databricks_host: str
@@ -17,6 +20,9 @@ class Settings(BaseSettings):
     databricks_token: str
     databricks_catalog: str = Field(default="sg_housing")
     databricks_schema: str = Field(default="hdb")
+    
+    # LLM
+    llm_provider: str = Field(default="anthropic")
     
     # App
     log_level: str = Field(default="INFO")

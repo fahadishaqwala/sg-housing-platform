@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Singapore Housing AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root" class="flex flex-col h-screen bg-gradient-to-br from-slate-900 to-slate-800"></div>
+
+  <script>
+    const root = document.getElementById('root');
+    let messages = [];
+
+    function render() {
+      root.innerHTML = `
+        <div class="flex flex-col h-screen">
+          <div class="bg-slate-950 border-b border-slate-700 p-6">
+            <h1 class="text-2xl font-bold text-white">Singapore Housing AI</h1>
+            <p class="text-slate-400 text-sm mt-1">Multi-agent analytics: Data + Regulations</p>
+          </div>
+
+          <div id="messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+            ${messages.length === 0 ? `
+              <div class="flex items-center justify-center h-full text-center">
+                <div>
+                  <p class="text-slate-400 text-lg">Ask about HDB resale prices or regulations</p>
+                  <p class="text-slate-500 text-sm mt-2">Try: "Average price in Bedok?" or "What is SSD?"</p>
+                </div>
+              </div>
+            ` : messages.map((msg, idx) => `
+              <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-xs lg:max-w-md px-4 py-3 rounded-lg ${
+                  msg.role === 'user'
+                    ? 'bg-blue-600 text-white rounded-br-none'
+                    : 'bg-slate-700 text-slate-100 rounded-bl-none'
+                }">
+                  <p class="text-sm">${msg.content}</p>
+                  ${msg.route ? `
+                    <div class="mt-2 text-xs text-slate-300 border-t border-slate-600 pt-2">
+                      <span class="inline-block bg-slate-600 px-2 py-1 rounded mr-2">
+                        ${msg.route.replace(/_/g, ' ').toUpperCase()}
+                      </span>
+                      <span class="text-slate-400">Confidence: ${(msg.confidence * 100).toFixed(0)}%</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="border-t border-slate-700 bg-slate-950 p-4">
+            <form id="queryForm" class="flex gap-2">
+              <input
+                type="text"
+                id="queryInput"
+                placeholder="Ask about HDB data or regulations..."
+                class="flex-1 bg-slate-800 text-white border border-slate-600 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+              />
+              <button
+                type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold"
+              >
+                Send
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('queryForm').onsubmit = handleSubmit;
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('queryInput').value.trim();
+      if (!input) return;
+
+      messages.push({ role: 'user', content: input });
+      document.getElementById('queryInput').value = '';
+      render();
+
+      try {
+        const response = await fetch('http://localhost:8000/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: input })
+        });
+
+        const data = await response.json();
+        messages.push({
+          role: 'assistant',
+          content: data.final_answer,
+          route: data.route,
+          confidence: data.confidence
+        });
+      } catch (error) {
+        messages.push({ role: 'error', content: `Error: ${error.message}` });
+      }
+
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

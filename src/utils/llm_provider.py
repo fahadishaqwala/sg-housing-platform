@@ -32,7 +32,7 @@ class AnthropicProvider(LLMProvider):
         from src.config.settings import settings
         try:
             response = self.client.messages.create(
-                model="claude-opus-4-1",
+                model="claude-sonnet-4-6",
                 max_tokens=max_tokens or settings.bedrock_max_tokens,
                 temperature=temperature,
                 messages=messages,

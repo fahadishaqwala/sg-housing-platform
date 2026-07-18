@@ -12,13 +12,24 @@ class NLPToSQLAgent:
             self.schema = json.load(f)
     
     def _build_schema_context(self) -> str:
-        """Format schema for Claude."""
-        lines = ["# Star Schema\n"]
+        """Format schema with full qualification."""
+        lines = ["# Databricks Schema (sg_housing.hdb)\n"]
         for table, cols in self.schema.items():
-            lines.append(f"\n## {table}")
+            lines.append(f"\n## sg_housing.hdb.{table}")
             for col, dtype in cols.items():
                 lines.append(f"  - {col}: {dtype}")
         return "\n".join(lines)
+    
+    def _extract_json(self, text: str) -> dict:
+        """Extract JSON from markdown code blocks or plain JSON."""
+        text = text.strip()
+        if text.startswith("```json"):
+            text = text[7:]
+        if text.startswith("```"):
+            text = text[3:]
+        if text.endswith("```"):
+            text = text[:-3]
+        return json.loads(text.strip())
     
     def translate_to_sql(self, user_question: str) -> dict:
         """NL → SQL via Claude."""
@@ -29,19 +40,20 @@ class NLPToSQLAgent:
 {schema_context}
 
 Rules:
-- Use table names WITHOUT schema prefix (just: fact_resale_transaction, not sg_housing.sg_housing.fact_resale_transaction)
 - Only SELECT queries (read-only)
-- Join dimensions via _sk (surrogate keys)
+- Join dimensions via _sk surrogate keys
+- Reference tables exactly as shown in schema above (with sg_housing.hdb prefix)
 - Respond ONLY with JSON: {{"query": "...", "reasoning": "..."}}
+- NO markdown, NO explanation
 
 Question: {user_question}
 
-Response:"""
+JSON:"""
         
         response = llm.invoke([{"role": "user", "content": prompt}], temperature=0.2)
         
         try:
-            parsed = json.loads(response)
+            parsed = self._extract_json(response)
             return {
                 "success": True,
                 "query": parsed.get("query"),
@@ -77,7 +89,7 @@ Response:"""
     
     def query(self, user_question: str) -> dict:
         """Full pipeline: NL → SQL → validation → execution."""
-        start_time = datetime.utcnow()
+        start_time = datetime.now()
         
         # Step 1: Translate
         translation = self.translate_to_sql(user_question)

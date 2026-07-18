@@ -1,0 +1,62 @@
+{
+  "dim_date": {
+    "date_sk": "string",
+    "full_date": "date",
+    "year": "int",
+    "quarter": "int",
+    "month": "int",
+    "month_name": "string",
+    "year_quarter": "string"
+  },
+  "dim_flat": {
+    "flat_sk": "string",
+    "flat_type": "string",
+    "flat_model": "string",
+    "storey_range": "string",
+    "storey_band": "string"
+  },
+  "dim_location": {
+    "location_sk": "string",
+    "town": "string",
+    "region": "string"
+  },
+  "fact_resale_transaction": {
+    "date_sk": "string",
+    "location_sk": "string",
+    "flat_sk": "string",
+    "block": "string",
+    "street_name": "string",
+    "resale_price": "double",
+    "floor_area_sqm": "double",
+    "price_per_sqm": "double",
+    "remaining_lease_years": "int"
+  },
+  "hdb_resale_raw": {
+    "month": "date",
+    "town": "string",
+    "flat_type": "string",
+    "block": "string",
+    "street_name": "string",
+    "storey_range": "string",
+    "floor_area_sqm": "double",
+    "flat_model": "string",
+    "lease_commence_date": "int",
+    "remaining_lease": "string",
+    "resale_price": "double"
+  },
+  "stg_hdb_resale": {
+    "month": "date",
+    "town": "string",
+    "flat_type": "string",
+    "block": "string",
+    "street_name": "string",
+    "storey_range": "string",
+    "flat_model": "string",
+    "floor_area_sqm": "double",
+    "lease_commence_date": "int",
+    "resale_price": "double",
+    "price_per_sqm": "double",
+    "remaining_lease_years": "int",
+    "remaining_lease_raw": "string"
+  }
+}

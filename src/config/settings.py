@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     databricks_schema: str = Field(default="hdb")
     
     # LLM
-    llm_provider: str = Field(default="anthropic")
+    llm_provider: str = Field(default="mock")
     
     # App
     log_level: str = Field(default="INFO")

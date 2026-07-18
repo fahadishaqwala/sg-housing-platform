@@ -1,0 +1,178 @@
+{
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "accuracy": 1.0,
+  "exact_match_rate": 0.8,
+  "semantic_match_rate": 1.0,
+  "hallucination_rate": 0.0,
+  "results": [
+    {
+      "qa_id": "q1",
+      "question": "What is the average resale price for 3-room flats in Bedok?",
+      "status": "passed",
+      "generated_sql": "SELECT AVG(f.resale_price) AS avg_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk JOIN sg_housing.hdb.dim_location dl ON f.location_sk = dl.location_sk WHERE df.flat_type = '3 ROOM' AND dl.town = 'BEDOK'",
+      "expected_sql": "SELECT AVG(f.resale_price) AS avg_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk JOIN sg_housing.hdb.dim_location dl ON f.location_sk = dl.location_sk WHERE df.flat_type = '3 ROOM' AND dl.town = 'BEDOK'",
+      "metrics": {
+        "exact_match": true,
+        "semantic_match": true,
+        "execution_match": true,
+        "hallucination": {
+          "is_hallucination": false,
+          "execution_ok": true,
+          "sql_similar": true,
+          "confidence": "low"
+        }
+      },
+      "execution_result": {
+        "match": true,
+        "generated_rows": 1,
+        "expected_rows": 1,
+        "gen_data": [
+          {
+            "avg_resale_price": 347975.43314424634
+          }
+        ],
+        "exp_data": [
+          {
+            "avg_resale_price": 347975.43314424634
+          }
+        ]
+      }
+    },
+    {
+      "qa_id": "q2",
+      "question": "How many HDB resale transactions occurred in 2024?",
+      "status": "passed",
+      "generated_sql": "SELECT COUNT(*) AS transaction_count FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_date d ON f.date_sk = d.date_sk WHERE d.year = 2024",
+      "expected_sql": "SELECT COUNT(*) AS transaction_count FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_date d ON f.date_sk = d.date_sk WHERE d.year = 2024",
+      "metrics": {
+        "exact_match": true,
+        "semantic_match": true,
+        "execution_match": true,
+        "hallucination": {
+          "is_hallucination": false,
+          "execution_ok": true,
+          "sql_similar": true,
+          "confidence": "low"
+        }
+      },
+      "execution_result": {
+        "match": true,
+        "generated_rows": 1,
+        "expected_rows": 1,
+        "gen_data": [
+          {
+            "transaction_count": 27832
+          }
+        ],
+        "exp_data": [
+          {
+            "transaction_count": 27832
+          }
+        ]
+      }
+    },
+    {
+      "qa_id": "q3",
+      "question": "What is the median resale price for 4-room flats?",
+      "status": "passed",
+      "generated_sql": "SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY f.resale_price) AS median_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk WHERE df.flat_type = '4 ROOM'",
+      "expected_sql": "SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY f.resale_price) AS median_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk WHERE df.flat_type = '4 ROOM'",
+      "metrics": {
+        "exact_match": true,
+        "semantic_match": true,
+        "execution_match": true,
+        "hallucination": {
+          "is_hallucination": false,
+          "execution_ok": true,
+          "sql_similar": true,
+          "confidence": "low"
+        }
+      },
+      "execution_result": {
+        "match": true,
+        "generated_rows": 1,
+        "expected_rows": 1,
+        "gen_data": [
+          {
+            "median_resale_price": 506000.0
+          }
+        ],
+        "exp_data": [
+          {
+            "median_resale_price": 506000.0
+          }
+        ]
+      }
+    },
+    {
+      "qa_id": "q4",
+      "question": "Which town has the highest average resale price?",
+      "status": "passed",
+      "generated_sql": "SELECT dl.town, AVG(frt.resale_price) AS avg_resale_price FROM sg_housing.hdb.fact_resale_transaction frt JOIN sg_housing.hdb.dim_location dl ON frt.location_sk = dl.location_sk GROUP BY dl.town ORDER BY avg_resale_price DESC LIMIT 1",
+      "expected_sql": "SELECT dl.town, AVG(frt.resale_price) AS avg_resale_price FROM sg_housing.hdb.fact_resale_transaction frt JOIN sg_housing.hdb.dim_location dl ON frt.location_sk = dl.location_sk GROUP BY dl.town ORDER BY avg_resale_price DESC LIMIT 1",
+      "metrics": {
+        "exact_match": true,
+        "semantic_match": true,
+        "execution_match": true,
+        "hallucination": {
+          "is_hallucination": false,
+          "execution_ok": true,
+          "sql_similar": true,
+          "confidence": "low"
+        }
+      },
+      "execution_result": {
+        "match": true,
+        "generated_rows": 1,
+        "expected_rows": 1,
+        "gen_data": [
+          {
+            "town": "BUKIT TIMAH",
+            "avg_resale_price": 781025.1983687943
+          }
+        ],
+        "exp_data": [
+          {
+            "town": "BUKIT TIMAH",
+            "avg_resale_price": 781025.1983687943
+          }
+        ]
+      }
+    },
+    {
+      "qa_id": "q5",
+      "question": "What is the total resale price for all 5-room flats sold in 2023?",
+      "status": "passed",
+      "generated_sql": "SELECT SUM(f.resale_price) AS total_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat fl ON f.flat_sk = fl.flat_sk JOIN sg_housing.hdb.dim_date d ON f.date_sk = d.date_sk WHERE fl.flat_type = '5 ROOM' AND d.year = 2023",
+      "expected_sql": "SELECT SUM(f.resale_price) AS total_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk JOIN sg_housing.hdb.dim_date d ON f.date_sk = d.date_sk WHERE df.flat_type = '5 ROOM' AND d.year = 2023",
+      "metrics": {
+        "exact_match": false,
+        "semantic_match": true,
+        "execution_match": true,
+        "hallucination": {
+          "is_hallucination": false,
+          "execution_ok": true,
+          "sql_similar": true,
+          "confidence": "low"
+        }
+      },
+      "execution_result": {
+        "match": true,
+        "generated_rows": 1,
+        "expected_rows": 1,
+        "gen_data": [
+          {
+            "total_resale_price": 4003745109.64
+          }
+        ],
+        "exp_data": [
+          {
+            "total_resale_price": 4003745109.64
+          }
+        ]
+      }
+    }
+  ]
+}

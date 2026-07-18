@@ -1,0 +1,37 @@
+[
+  {
+    "id": "q1",
+    "question": "What is the average resale price for 3-room flats in Bedok?",
+    "expected_sql": "SELECT AVG(f.resale_price) AS avg_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk JOIN sg_housing.hdb.dim_location dl ON f.location_sk = dl.location_sk WHERE df.flat_type = '3 ROOM' AND dl.town = 'BEDOK'",
+    "expected_answer_type": "numeric",
+    "hallucination_risk": "low"
+  },
+  {
+    "id": "q2",
+    "question": "How many HDB resale transactions occurred in 2024?",
+    "expected_sql": "SELECT COUNT(*) AS transaction_count FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_date d ON f.date_sk = d.date_sk WHERE d.year = 2024",
+    "expected_answer_type": "count",
+    "hallucination_risk": "low"
+  },
+  {
+    "id": "q3",
+    "question": "What is the median resale price for 4-room flats?",
+    "expected_sql": "SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY f.resale_price) AS median_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk WHERE df.flat_type = '4 ROOM'",
+    "expected_answer_type": "numeric",
+    "hallucination_risk": "medium"
+  },
+  {
+    "id": "q4",
+    "question": "Which town has the highest average resale price?",
+    "expected_sql": "SELECT dl.town, AVG(frt.resale_price) AS avg_resale_price FROM sg_housing.hdb.fact_resale_transaction frt JOIN sg_housing.hdb.dim_location dl ON frt.location_sk = dl.location_sk GROUP BY dl.town ORDER BY avg_resale_price DESC LIMIT 1",
+    "expected_answer_type": "row",
+    "hallucination_risk": "medium"
+  },
+  {
+    "id": "q5",
+    "question": "What is the total resale price for all 5-room flats sold in 2023?",
+    "expected_sql": "SELECT SUM(f.resale_price) AS total_resale_price FROM sg_housing.hdb.fact_resale_transaction f JOIN sg_housing.hdb.dim_flat df ON f.flat_sk = df.flat_sk JOIN sg_housing.hdb.dim_date d ON f.date_sk = d.date_sk WHERE df.flat_type = '5 ROOM' AND d.year = 2023",
+    "expected_answer_type": "numeric",
+    "hallucination_risk": "low"
+  }
+]
